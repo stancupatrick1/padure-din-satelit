@@ -93,6 +93,7 @@ small{color:var(--mute)}
     </div>
     <h2>Raport</h2>
     <div class="report" id="report"></div>
+    <button class="ghost" id="askClaude" style="margin-top:10px">Cere raportul scris de Claude</button>
   </section>
 
 
@@ -379,6 +380,26 @@ function render(r){
   $('res').hidden = false; showOverlay();
   map.fitBounds(shape.getBounds(), {padding:[30,30]});
 }
+// ---------- raport Claude prin serverul Supabase (cheia API stă pe server) ----------
+const REPORT_URL = 'https://qaanfpzvzudspffqkzag.supabase.co/functions/v1/raport-padure';
+$('askClaude').onclick = async () => {
+  if(!last) return;
+  const r = last, b64 = u => u ? u.split(',')[1] : '';
+  const stats = {an_inainte:r.y1, an_dupa:r.y2, data_imagine_inainte:r.dateA, data_imagine_dupa:r.dateB,
+    suprafata_ha:r.ha(r.c.total), padure_inainte_ha:r.ha(r.c.forestBefore),
+    disparuta_ha:r.ha(r.c.clear), disparuta_pct:+r.pct.clear.toFixed(1), slabita_ha:r.ha(r.c.stress), slabita_pct:+r.pct.stress.toFixed(1),
+    regenerare_ha:r.ha(r.c.regrow), fara_date_pct:+(100*r.c.nodata/r.c.total).toFixed(1), ndvi_mediu_inainte:+r.meanA.toFixed(3), ndvi_mediu_dupa:+r.meanB.toFixed(3),
+    tip_padure_pct:{conifere:+r.pct.conifer.toFixed(0), foioase:+r.pct.decid.toFixed(0), incert:+r.pct.mixed.toFixed(0)}, acoperire_imagini_iarna:+r.pct.typedShare.toFixed(2)};
+  $('askClaude').disabled = true; $('report').textContent = 'Claude analizează imaginile…';
+  try{
+    const res = await fetch(REPORT_URL, {method:'POST', headers:{'content-type':'application/json'},
+      body:JSON.stringify({stats, images:[b64(r.imgA), b64(r.imgB), b64(r.change)]})});
+    const j = await res.json().catch(() => ({}));
+    if(!res.ok || !j.text) throw new Error(j.error || ('eroare ' + res.status));
+    $('report').textContent = j.text;
+  }catch(e){ $('report').textContent = autoReport(last); status('Raportul Claude nu a mers: ' + e.message, true) }
+  $('askClaude').disabled = false;
+};
 }
 </script>
 </body>

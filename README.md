@@ -11,7 +11,7 @@ Proiect de inovare FIRST LEGO League: un site unde desenezi o zonă de pădure p
 3. Pădure dispărută: NDVI ≥ 0,65 înainte și sub 0,40 după. Pădure slăbită: scădere de cel puțin 0,12.
 4. Tipul pădurii: se compară vara cu o imagine fără zăpadă din sezonul rece. Coniferele rămân verzi, foioasele nu.
 
-Raportul se generează automat din cifre.
+Raportul se generează automat din cifre. Butonul „Cere raportul scris de Claude” trimite cifrele și imaginile la un server Supabase (`supabase/functions/raport-padure`), care păstrează cheia API ascunsă și cere raportul de la Claude.
 
 ## Date
 
